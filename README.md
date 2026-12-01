@@ -1,52 +1,83 @@
-# ⚡ CoreinetPay — درگاه پرداخت کارت‌به‌کارت خودکار + مثال ربات تلگرام
+<div align="center">
 
-**CoreinetPay** یک درگاه پرداخت کارت‌به‌کارت تمام‌خودکار بر پایه وب‌اپلیکیشن بلوبانک (بانک سامان) است که با معماری **دو-سروره** طراحی شده است: هسته پردازش بانکی روی یک **VPS ایران** اجرا می‌شود و وب‌سایت یا ربات تلگرام شما (حتی روی **هاست اشتراکی cPanel خارج بدون دسترسی ترمینال**) از طریق REST API و Webhook به آن متصل می‌شود.
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:050507,55:0b2545,100:0096c7&height=210&section=header&text=BluPay&fontSize=74&fontColor=9cc9ff&fontAlignY=38&desc=Automated%20Card-to-Card%20Payment%20Gateway%20%E2%80%A2%20Dual-Server%20Architecture&descSize=15&descAlignY=63&descColor=cbd5e1&animation=fadeIn" width="100%" alt="BluPay Banner" />
+
+<a href="#-معماری-سیستم">
+  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=700&size=17&duration=2800&pause=1000&color=00F2FE&center=true&vCenter=true&width=720&lines=Automated+Blubank+Card-to-Card+Payment+Gateway;Dual-Server+Core+(Iran+VPS+%2B+Shared+cPanel);Unique+Amount+Matching+%E2%80%A2+Instant+Webhook+Delivery;Zero+Fees+%E2%80%A2+PBKDF2+Admin+Security+%E2%80%A2+Live+OTP+Console" alt="BluPay Typing Animation" />
+</a>
+
+<br/>
+
+![Python](https://img.shields.io/badge/Python-3.10+-9cc9ff?style=for-the-badge&logo=python&logoColor=050507&labelColor=0d1117)
+![Flask](https://img.shields.io/badge/Flask-3.0+-00f2fe?style=for-the-badge&logo=flask&logoColor=050507&labelColor=0d1117)
+![Playwright](https://img.shields.io/badge/Playwright-Automated-34d399?style=for-the-badge&logo=playwright&logoColor=050507&labelColor=0d1117)
+![PHP](https://img.shields.io/badge/PHP-cPanel_Ready-a78bfa?style=for-the-badge&logo=php&logoColor=050507&labelColor=0d1117)
+![License](https://img.shields.io/badge/License-MIT-fbbf24?style=for-the-badge&logo=opensourceinitiative&logoColor=050507&labelColor=0d1117)
+
+<br/>
+
+**[💠 ویژگی‌ها](#-ویژگی‌های-کلیدی)** &nbsp;◈&nbsp;
+**[🧭 معماری](#-معماری-سیستم)** &nbsp;◈&nbsp;
+**[🖋️ فونت‌ها](#-راهنمای-تنظیم-فونت‌ها)** &nbsp;◈&nbsp;
+**[🖥️ نصب سرور ایران](#-بخش-۱-راه‌اندازی-هسته-درگاه-روی-vps-ایران)** &nbsp;◈&nbsp;
+**[🛡️ پنل ادمین و OTP](#-بخش-۲-راه‌اندازی-اولیه-پنل-admin-و-احراز-بلوبانک)** &nbsp;◈&nbsp;
+**[🛰️ ربات تلگرام](#-بخش-۳-راه‌اندازی-مثال-ربات-تلگرام-php-روی-cpanel)** &nbsp;◈&nbsp;
+**[📡 مستندات API](#-مستندات-rest-api-و-وب‌هوک)**
+
+</div>
 
 ---
 
-## ✨ امکانات کلیدی
-
-* **تطبیق یکتای مبلغ (بدون نیاز به ارسال فیش):** افزودن خودکار ۳ رقم یکان رندوم به هر فاکتور برای شناسایی ۱۰۰٪ دقیق واریزی‌ها در بازه ۲ ساعته.
-* **لینک پرداخت اختصاصی برای هر سفارش:** صدور آدرس یکتا (`/pay/cp_...`) با رابط کاربری ۳ گام (مبلغ ریالی/تومانی، کارت بانکی شبیه‌سازی‌شده، کپی یک‌کلیکه، تایمر زنده و رادار تایید آنی).
-* **امنیت کامل پنل مدیریت (`/admin`):**
-  * تعیین رمز عبور مدیر در **اولین ورود** به `/admin` (ذخیره‌سازی هش‌شده با `PBKDF2-SHA256`).
-  * محافظت کامل از صفحه پنل، اسکرین‌شات زنده (`/debug.png`) و تمام APIهای مدیریت در برابر دسترسی غیرمجاز و حملات Brute-Force.
-* **جریان هوشمند ورود اول بلوبانک و کد پیامکی (OTP):** نمایشگر زنده مرورگر بانکی، ورود خودکار، کادر اختصاصی ثبت کد تایید پیامکی (OTP) و ذخیره دائمی سشن (`blu_session.json`).
-* **مثال کامل آماده اجرا (`exam/`):** شامل ربات فروش تلگرام PHP مخصوص cPanel (با دکمه‌های رنگی نیتیو، پنل ادمین، تغییر آنی قیمت، آمار فروش و پیام همگانی)، فایل دیتابیس و مثال‌های اتصال API و شخصی‌سازی CSS.
+**BluPay** یک موتور درگاه پرداخت کارت‌به‌کارت تمام‌خودکار و متن‌باز بر پایه وب‌اپلیکیشن بلوبانک (بانک سامان) است. این سیستم با **معماری دو-سروره** طراحی شده است تا هسته بانکی روی یک **VPS ایران** با بالاترین پایداری اجرا شود و ربات تلگرام یا وب‌سایت شما — حتی روی **هاست اشتراکی cPanel خارج بدون دسترسی SSH و Composer** — از طریق REST API و Webhook به آن متصل گردد.
 
 ---
 
-## 🏗 معماری سیستم
+## 💠 ویژگی‌های کلیدی
 
-```text
-[کاربر / خریدار]
-      │
-      ▼
-[ربات تلگرام یا سایت شما (مثلاً cPanel)] ──(POST /api/v1/create)──▶ [CoreinetPay روی VPS ایران]
-      ▲                                                                       │
-      └───────────────────────(Webhook: payment.paid)─────────────────────────┤
-                                                                              ▼
-                                                                    [وب‌اپلیکیشن بلوبانک]
+| بخش | قابلیت و جزئیات فنی |
+| :--- | :--- |
+| ◈ **تطبیق یکتای مبلغ** | تولید خودکار ۳ رقم یکان تصادفی برای هر فاکتور و تطبیق ۱۰۰٪ دقیق واریزی‌ها در پنجره زمانی ۲ ساعته (حذف کامل نیاز به ارسال فیش). |
+| ◈ **صفحه پرداخت اختصاصی** | صدور لینک یکتا (`/pay/cp_...`) با رابط کاربری ۳ گام، تم شیشه‌ای Ice-Cyber، کارت بانکی شبیه‌سازی‌شده، کپی یک‌کلیکه، تایمر زنده و رادار تایید آنی. |
+| ◈ **امنیت پیشرفته پنل `/admin`** | تعیین رمز عبور مدیر در اولین ورود (`/admin/setup`) با هش `PBKDF2-SHA256`، محدودیت ضد Brute-Force، کوکی `HttpOnly` و مسدودسازی کامل دسترسی غیرمجاز به `/debug.png` و APIها. |
+| ◈ **کنسول زنده و مدیریت OTP** | مشاهده لحظه‌ای مرورگر بانکی، کلیک و تایپ از راه دور، تشخیص خودکار صفحه کد پیامکی (OTP) بلوبانک و ذخیره دائمی نشست (`blu_session.json`). |
+| ◈ **وب‌هوک خودکار + ضدتکرار** | ارسال آنی رویداد `payment.paid` پس از واریز، صف تلاش مجدد خودکار و تایید اتمی در دیتابیس برای جلوگیری از شارژ یا ثبت تکراری. |
+| ◈ **پکیج نمونه آماده (`exam/`)** | ربات فروش تلگرام PHP مخصوص cPanel با دکمه‌های رنگی نیتیو، پنل ادمین (تغییر آنی قیمت، آمار فروش و پیام همگانی)، فایل SQL و نمونه‌های API و تم. |
+
+---
+
+## 🧭 معماری سیستم
+
+```mermaid
+flowchart LR
+    A(["👤 خریدار"]) -->|۱. ثبت سفارش| B["🛰️ ربات تلگرام / سایت<br/>(Shared cPanel / Host)"]
+    B -->|۲. POST /api/v1/create| C["🖥️ هسته BluPay<br/>(Iran VPS • Flask + Nginx)"]
+    C -->|۳. لینک پرداخت + مبلغ یکتا| B
+    A -.->|۴. کارت‌به‌کارت| D[("🏦 وب‌اپلیکیشن بلوبانک<br/>(Playwright Engine)")]
+    C <-->|۵. اسکن خودکار تراکنش| D
+    C -->|۶. Webhook: payment.paid| B
 ```
 
 ---
 
-## 📁 ساختار پوشه‌های پروژه
+## 🗂️ ساختار مخزن
 
 ```text
-CoreinetPay/
+BluPay/
+├── .gitignore
+├── LICENSE
+├── README.md
 ├── gateway/                          # هسته اصلی درگاه (نصب روی VPS ایران)
-│   ├── app.py                        # سرور Flask + موتور Playwright + پنل امن /admin
-│   ├── requirements.txt              # کتابخانه‌های پایتون
-│   ├── .env.example                  # نمونه فایل تنظیمات محیطی
+│   ├── app.py                        # سرور Flask + موتور Playwright + کنسول امن /admin
+│   ├── requirements.txt              # وابستگی‌های پایتون
+│   ├── .env.example                  # نمونه متغیرهای محیطی
 │   ├── deploy/                       # نمونه فایل‌های Systemd و Nginx
 │   └── static/
-│       ├── style.css                 # قالب گرافیکی درگاه و پنل مدیریت
-│       └── fonts/                    # محل آپلود فونت‌ها (راهنما در بخش پایین)
-└── exam/                             # پوشه مثال‌ها و پیاده‌سازی‌های نمونه
-    ├── api-examples/                 # مثال ساده اتصال به API با PHP و Python
-    ├── theme-example/                # نمونه شخصی‌سازی CSS و رنگ‌بندی درگاه
-    └── telegram-bot-cpanel/          # مثال کامل ربات تلگرام PHP برای هاست cPanel
+│       ├── style.css                 # استایل اختصاصی درگاه و پنل مدیریت
+│       └── fonts/                    # محل قرارگیری فونت‌های woff2
+└── exam/                             # پیاده‌سازی‌های نمونه و مستندات کاربردی
+    ├── api-examples/                 # مثال ساده اتصال با PHP و Python
+    ├── theme-example/                # نمونه شخصی‌سازی رنگ‌بندی و CSS
+    └── telegram-bot-cpanel/          # مثال کامل ربات تلگرام PHP برای cPanel
         ├── config.example.php
         ├── database.sql
         ├── coreinetpay_core.php
@@ -56,33 +87,33 @@ CoreinetPay/
 
 ---
 
-## 🔤 راهنمای آپلود فونت‌ها
+## 🖋️ راهنمای تنظیم فونت‌ها
 
-به دلیل رعایت حقوق کپی‌رایت فونت‌های تجاری، فایل فونت داخل مخزن قرار داده نشده است. فایل‌های فونت مورد نظر خود را با فرمت `woff2` در مسیر **`gateway/static/fonts/`** روی سرور ایران آپلود کنید.
+> [!NOTE]
+> جهت رعایت حقوق کپی‌رایت فونت‌های تجاری، هیچ فایل فونتی داخل مخزن قرار داده نشده است. فونت‌های مورد نظر خود را با فرمت `woff2` در مسیر `gateway/static/fonts/` روی سرور ایران آپلود کنید.
 
-اولویت بارگذاری فونت‌ها در `style.css` به ترتیب زیر تعریف شده است:
+اولویت بارگذاری فونت‌ها در `gateway/static/style.css` به شکل زیر تعریف شده است:
 
-| نام دقیق فایل | نوع فونت | کاربرد و وضعیت |
+| نام دقیق فایل | وضعیت لایسنس | کاربرد در رابط کاربری |
 | :--- | :--- | :--- |
-| **`Vazirmatn.woff2`** | آزاد و رایگان (پیشنهادی) | فونت اصلی فارسی (نسخه Variable یا Regular) |
-| **`JetBrainsMono.woff2`** | آزاد و رایگان (پیشنهادی) | فونت مونو برای شماره کارت ۱۶ رقمی، مبالغ و کد پیگیری |
-| **`IRANYekanX.woff2`** | تجاری (اختیاری) | در صورت داشتن لایسنس؛ جایگزین عالی با ظاهر بانکی |
-| **`irsans.woff2`** | تجاری (اختیاری) | در صورت داشتن لایسنس؛ فونت پشتیبان فارسی |
-
-> کافی است حداقل دو فایل رایگان `Vazirmatn.woff2` و `JetBrainsMono.woff2` را در پوشه `gateway/static/fonts/` قرار دهید تا ظاهر صفحات دقیقاً مطابق طراحی استاندارد نمایش داده شود.
+| `Vazirmatn.woff2` | آزاد و رایگان *(پیشنهادی)* | فونت اصلی متون فارسی (نسخه Variable یا Regular) |
+| `JetBrainsMono.woff2` | آزاد و رایگان *(پیشنهادی)* | فونت مونو برای شماره کارت ۱۶ رقمی، مبالغ و کد پیگیری |
+| `IRANYekanX.woff2` | تجاری *(اختیاری)* | در صورت داشتن لایسنس؛ جایگزین با حس‌وحال بانکی |
+| `irsans.woff2` | تجاری *(اختیاری)* | در صورت داشتن لایسنس؛ فونت پشتیبان فارسی |
 
 ---
 
-## 🚀 بخش ۱: نصب و راه‌اندازی هسته درگاه روی VPS ایران (Ubuntu)
+## 🖥️ بخش ۱: راه‌اندازی هسته درگاه روی VPS ایران
 
-> **نکته حیاتی:** بلوبانک دسترسی از IPهای خارج از ایران را مسدود می‌کند؛ بنابراین پوشه `gateway/` باید حتماً روی **سرور مجازی ایران (Ubuntu 22.04 / 24.04)** اجرا شود.
+> [!IMPORTANT]
+> وب‌اپلیکیشن بلوبانک دسترسی از IPهای خارج از ایران را مسدود می‌کند؛ بنابراین پوشه `gateway/` باید حتماً روی **سرور مجازی ایران (Ubuntu 22.04 / 24.04)** اجرا شود.
 
-### ۱. نصب پیش‌نیازهای سیستم و کلون مخزن
+### ۱. نصب پیش‌نیازها و دریافت سورس
 ```bash
 sudo apt update
 sudo apt install -y python3 python3-venv python3-pip nginx git
-git clone [https://github.com/YOUR_USERNAME/CoreinetPay.git](https://github.com/YOUR_USERNAME/CoreinetPay.git)
-cd CoreinetPay/gateway
+git clone [https://github.com/YOUR_USERNAME/BluPay.git](https://github.com/YOUR_USERNAME/BluPay.git)
+cd BluPay/gateway
 ```
 
 ### ۲. ساخت محیط مجازی و نصب Playwright
@@ -95,41 +126,42 @@ playwright install chromium
 playwright install-deps chromium
 ```
 
-### ۳. تنظیم فایل `.env`
+### ۳. پیکربندی متغیرهای محیطی (`.env`)
 ```bash
 cp .env.example .env
 nano .env
 ```
-مقادیر زیر را در `.env` پر کنید:
-* `API_SECRET_KEY`: یک رمز تصادفی و قوی (باید با رمز داخل ربات یا سایت شما یکی باشد).
-* `PUBLIC_BASE_URL`: آدرس ساب‌دامنه درگاه شما (مثلاً `https://pay.yourdomain.ir`).
+مقادیر کلیدی زیر را تنظیم کنید:
+* `API_SECRET_KEY`: یک رشته تصادفی قوی (باید با کلید سمت ربات/سایت کاملاً یکسان باشد).
+* `PUBLIC_BASE_URL`: آدرس دامنه درگاه با HTTPS (مانند `https://pay.yourdomain.ir`).
 * `DEST_CARD_NUMBER` و `DEST_CARD_OWNER`: شماره کارت ۱۶ رقمی بلوبانک و نام صاحب حساب.
 
 ### ۴. اجرای دائمی با Systemd
 ```bash
-cp deploy/coreinetpay.service.example /tmp/coreinetpay.service
-# در صورت متفاوت بودن نام کاربری لینوکس یا مسیر پوشه، فایل را ویرایش کنید:
-nano /tmp/coreinetpay.service
+cp deploy/coreinetpay.service.example /tmp/blupay.service
+nano /tmp/blupay.service   # مسیر پوشه و نام کاربری لینوکس را بررسی کنید
 
-sudo mv /tmp/coreinetpay.service /etc/systemd/system/coreinetpay.service
+sudo mv /tmp/blupay.service /etc/systemd/system/blupay.service
 sudo systemctl daemon-reload
-sudo systemctl enable coreinetpay
-sudo systemctl start coreinetpay
-sudo systemctl status coreinetpay --no-pager
+sudo systemctl enable blupay
+sudo systemctl start blupay
+sudo systemctl status blupay --no-pager
 ```
 
-### ۵. اتصال دامنه و فعال‌سازی HTTPS با Nginx و Certbot
-> **مهم برای هاست‌های cPanel:** اکثر هاست‌های اشتراکی پورت `5000` را در فایروال خروجی می‌بندند. حتماً درگاه را با Nginx روی پورت استاندارد `80/443` قرار دهید.
+### ۵. اتصال دامنه و دریافت SSL رایگان (Nginx + Certbot)
 
-1. در پنل DNS دامنه خود، یک رکورد **`A`** (مثلاً `pay`) به IP سرور ایران ثبت کنید (**پروکسی/ابر کلودفلر باید خاموش باشد**).
+> [!TIP]
+> اکثر هاست‌های اشتراکی cPanel پورت `5000` را در فایروال خروجی مسدود می‌کنند. عبور ترافیک از Nginx روی پورت استاندارد `80/443` اتصال پایدار و بدون خطا را تضمین می‌کند.
+
+1. در پنل DNS دامنه خود یک رکورد **`A`** (مثلاً `pay`) به IP سرور ایران بسازید (**ابر پروکسی Cloudflare حتماً خاموش باشد**).
 2. کانفیگ Nginx را فعال کنید:
    ```bash
-   sudo cp deploy/nginx.conf.example /etc/nginx/sites-available/coreinetpay
-   sudo nano /etc/nginx/sites-available/coreinetpay   # دامنه pay.yourdomain.ir را جایگزین کنید
-   sudo ln -sf /etc/nginx/sites-available/coreinetpay /etc/nginx/sites-enabled/
+   sudo cp deploy/nginx.conf.example /etc/nginx/sites-available/blupay
+   sudo nano /etc/nginx/sites-available/blupay   # دامنه pay.yourdomain.ir را جایگزین کنید
+   sudo ln -sf /etc/nginx/sites-available/blupay /etc/nginx/sites-enabled/
    sudo nginx -t && sudo systemctl reload nginx
    ```
-3. دریافت گواهی SSL رایگان:
+3. فعال‌سازی HTTPS با Certbot:
    ```bash
    sudo apt install -y certbot python3-certbot-nginx
    sudo certbot --nginx -d pay.yourdomain.ir
@@ -137,72 +169,94 @@ sudo systemctl status coreinetpay --no-pager
 
 ---
 
-## 🔐 بخش ۲: راه‌اندازی اولیه پنل `/admin` و ورود اول به بلوبانک (OTP)
+## 🛡️ بخش ۲: راه‌اندازی اولیه پنل `/admin` و احراز بلوبانک
 
-1. آدرس `https://pay.yourdomain.ir/admin` را در مرورگر باز کنید.
-2. **تعیین رمز عبور مدیر (فقط بار اول):** در اولین بازدید، صفحه **ساخت رمز عبور مدیریت** باز می‌شود. یک رمز امن (حداقل ۸ کاراکتر) انتخاب و ثبت کنید. از این پس، تمام صفحات `/admin` و `/debug.png` فقط با ورود به این حساب قابل مشاهده خواهند بود.
-3. **ورود اول به بلوبانک و تایید کد پیامکی (OTP):**
-   * پس از ورود به داشبورد `/admin`، در بخش **«اتصال و ورود به بلوبانک»** نام کاربری و رمز عبور حساب بلوبانک خود را وارد کرده و روی دکمه **«ذخیره و ورود به بلوبانک»** کلیک کنید.
-   * در اولین ورود روی سرور جدید، بلوبانک یک **کد تایید پیامکی (OTP)** به شماره موبایل شما ارسال می‌کند.
-   * به محض رسیدن به مرحله کد تایید، **کادر وارد کردن کد پیامکی (OTP)** به صورت خودکار در پنل مدیریت ظاهر و هایلایت می‌شود (همچنین می‌توانید صفحه زنده مرورگر را در سمت راست پنل ببینید و در صورت نیاز روی آن کلیک کنید).
-   * کد پیامکی را وارد کرده و دکمه **«ثبت کد تایید»** را بزنید.
-   * پس از ورود موفق به صفحه Home بلوبانک، سشن به صورت خودکار در فایل `blu_session.json` ذخیره می‌شود و موتور `CoreinetPay` آماده اسکن خودکار تراکنش‌ها خواهد بود.
+1. **تعیین رمز عبور مدیر (اولین بازدید):**
+   آدرس `https://pay.yourdomain.ir/admin` را باز کنید. در بار اول به صفحه `/admin/setup` هدایت می‌شوید تا یک رمز عبور قوی (حداقل ۸ کاراکتر) تعیین کنید. پس از ثبت، تمام صفحات مدیریت و تصویر زنده `/debug.png` پشت احراز هویت امن قرار می‌گیرند.
+2. **ورود اول به بلوبانک و ثبت کد پیامکی (OTP):**
+   * وارد تب **«ورود بلوبانک و OTP»** شوید، نام کاربری و رمز عبور بلوبانک را وارد کرده و روی **«ذخیره و ورود به بلوبانک»** کلیک کنید.
+   * در اولین ورود روی سرور جدید، بلوبانک یک کد تایید پیامکی ارسال می‌کند و کادر وارد کردن **OTP** به‌صورت خودکار در پنل نمایان می‌شود.
+   * کد را ثبت کنید تا مرورگر وارد صفحه Home شده و نشست بانکی به‌صورت دائمی در `blu_session.json` ذخیره گردد.
 
-> **فراموشی رمز پنل مدیریت:** اگر رمز `/admin` را فراموش کردید، در ترمینال سرور ایران با اجرای دستور زیر می‌توانید رمز را ریست کنید تا صفحه تعیین رمز دوباره باز شود:
-> ```bash
-> sqlite3 ~/CoreinetPay/gateway/coreinetpay.db "DELETE FROM admin_config WHERE key='admin_password_hash';"
-> sudo systemctl restart coreinetpay
-> ```
+<details>
+<summary><b>🔑 بازیابی رمز عبور پنل مدیریت (در صورت فراموشی)</b></summary>
 
----
+در ترمینال سرور ایران دستور زیر را اجرا کنید تا هش رمز عبور پاک شود و صفحه `/admin/setup` دوباره در دسترس قرار گیرد:
 
-## 🤖 بخش ۳: راه‌اندازی مثال ربات تلگرام PHP روی هاست cPanel (`exam/telegram-bot-cpanel`)
-
-### ۱. ساخت ربات و دریافت توکن از تلگرام
-1. در تلگرام به ربات رسمی [`@BotFather`](https://t.me/BotFather) پیام دهید و دستور `/newbot` را ارسال کنید.
-2. نام و یوزرنیم ربات (مثلاً `MyShopBot`) را وارد کرده و **Bot Token** دریافتی را ذخیره کنید.
-3. آیدی عددی اکانت تلگرام خودتان (جهت دسترسی ادمین) را از طریق ربات‌هایی مثل `@userinfobot` به دست آورید.
-
-### ۲. ساخت دیتابیس MySQL در cPanel
-1. وارد پنل **cPanel** شوید و بخش **MySQL® Database Wizard** را باز کنید.
-2. یک دیتابیس جدید بسازید، یک کاربر (Database User) همراه با رمز عبور قوی تعریف کنید و در مرحله آخر تیک **ALL PRIVILEGES** را بزنید.
-3. وارد **phpMyAdmin** شوید، دیتابیس ساخته‌شده را انتخاب کنید و فایل `exam/telegram-bot-cpanel/database.sql` را از تب **Import** وارد کنید *(در صورت وارد نکردن دستی، فایل `coreinetpay_core.php` جداول را به صورت خودکار نیز می‌سازد)*.
-
-### ۳. آپلود فایل‌ها و تنظیم `config.php`
-1. تمام فایل‌های داخل پوشه `exam/telegram-bot-cpanel/` را از طریق **File Manager** در مسیر دلخواه (مثلاً `public_html/bot/`) آپلود کنید.
-2. فایل `config.example.php` را به **`config.php`** تغییر نام داده و اطلاعات زیر را در آن وارد کنید:
-   * توکن ربات تلگرام و آیدی عددی ادمین
-   * مشخصات دیتابیس MySQL ساخته‌شده در مرحله قبل
-   * آدرس درگاه ایران (`https://pay.yourdomain.ir`) و همان کلید `API_SECRET_KEY`
-   * آدرس وب‌هوک فایل `coreinetpay_webhook.php` روی هاست شما (مثلاً `https://yourdomain.com/bot/coreinetpay_webhook.php`)
-
-### ۴. تنظیم وب‌هوک تلگرام
-آدرس زیر را با جایگزینی توکن و دامنه واقعی خود، یک بار در مرورگر باز کنید:
-```text
-[https://api.telegram.org/bot](https://api.telegram.org/bot)<YOUR_BOT_TOKEN>/setWebhook?url=[https://yourdomain.com/bot/bot.php](https://yourdomain.com/bot/bot.php)
+```bash
+sqlite3 ~/BluPay/gateway/coreinetpay.db "DELETE FROM admin_config WHERE key='admin_password_hash';"
+sudo systemctl restart blupay
 ```
-در صورت موفقیت، خروجی `{"ok":true,"result":true,"description":"Webhook was set"}` نمایش داده می‌شود.
+
+</details>
 
 ---
 
-## 🔌 مستندات سریع REST API درگاه
+## 🛰️ بخش ۳: راه‌اندازی مثال ربات تلگرام PHP روی cPanel
 
-تمام درخواست‌های API باید کلید امنیتی را در هدر `X-API-Key` یا فیلد `api_key` در بدنه JSON ارسال کنند.
-
-| متد و مسیر | توضیح |
-| :--- | :--- |
-| `POST /api/v1/create` | ساخت فاکتور و دریافت لینک پرداخت اختصاصی (`/pay/cp_...`) و مبلغ یکتا |
-| `POST /api/v1/verify/<token>` | بررسی فوری واریز در بلوبانک و تایید فاکتور |
-| `GET /api/v1/status/<token>` | استعلام سریع وضعیت فعلی فاکتور از دیتابیس بدون اسکن مجدد |
-
-نمونه کامل کدهای اتصال به این API در پوشه `exam/api-examples/` قرار داده شده است.
+1. **دریافت توکن ربات:** در تلگرام از طریق `@BotFather` دستور `/newbot` را اجرا کرده و توکن ربات را دریافت کنید. آیدی عددی خود را برای دسترسی مدیریت از `@userinfobot` بگیرید.
+2. **ساخت دیتابیس در cPanel:** از بخش **MySQL® Database Wizard** یک دیتابیس و کاربر با دسترسی **ALL PRIVILEGES** بسازید و فایل `exam/telegram-bot-cpanel/database.sql` را در **phpMyAdmin** ایمپورت کنید *(در صورت عدم ایمپورت دستی، جداول به صورت خودکار ساخته می‌شوند)*.
+3. **آپلود و پیکربندی:** فایل‌های پوشه `exam/telegram-bot-cpanel/` را در هاست آپلود کرده، `config.example.php` را به `config.php` تغییر نام دهید و مشخصات دیتابیس، توکن ربات، آدرس درگاه (`https://pay.yourdomain.ir`) و `API_SECRET_KEY` را وارد کنید.
+4. **اتصال وب‌هوک تلگرام:** آدرس زیر را یک بار در مرورگر باز کنید:
+   ```text
+   [https://api.telegram.org/bot](https://api.telegram.org/bot)<YOUR_BOT_TOKEN>/setWebhook?url=[https://yourdomain.com/bot/bot.php](https://yourdomain.com/bot/bot.php)
+   ```
 
 ---
 
-## ⚠️ سلب مسئولیت (Disclaimer)
+## 📡 مستندات REST API و وب‌هوک
 
-این پروژه صرفاً جهت اهداف آموزشی و تسهیل مدیریت پرداخت‌های شخصی منتشر شده است. هرگونه استفاده از این کد، حفظ امنیت کلیدها و اطلاعات بانکی و رعایت قوانین و مقررات بانکی/کشوری تماماً بر عهده کاربر نهایی است.
+تمام درخواست‌ها باید کلید امنیتی را در هدر `X-API-Key` یا فیلد `api_key` در بدنه JSON ارسال کنند.
 
-## 📄 لایسنس
+| متد | مسیر | عملکرد |
+| :--- | :--- | :--- |
+| `POST` | `/api/v1/create` | ایجاد فاکتور جدید و دریافت `pay_url` و `unique_amount` |
+| `POST` | `/api/v1/verify/<token>` | بررسی فوری تراکنش در بلوبانک و تایید آنی |
+| `GET / POST` | `/api/v1/status/<token>` | استعلام سریع وضعیت فاکتور از دیتابیس بدون اسکن مجدد |
 
-این پروژه تحت لایسنس [MIT](LICENSE) منتشر شده است.
+<details>
+<summary><b>🧩 مشاهده نمونه ساختار Request و Webhook Payload</b></summary>
+
+**درخواست ساخت فاکتور (`POST /api/v1/create`):**
+```json
+{
+  "amount": 50000,
+  "order_id": "ORD-1024",
+  "user_ref": "8973524329",
+  "description": "شارژ کیف پول",
+  "callback_url": "[https://yourdomain.com/bot/coreinetpay_webhook.php](https://yourdomain.com/bot/coreinetpay_webhook.php)",
+  "return_url": "[https://t.me/YourBotUsername](https://t.me/YourBotUsername)"
+}
+```
+
+**بدنه وب‌هوک ارسالی پس از تایید واریز (`POST callback_url`):**
+```json
+{
+  "event": "payment.paid",
+  "token": "cp_9f8a7b6c5d4e3f",
+  "order_id": "ORD-1024",
+  "user_ref": "8973524329",
+  "base_amount": 50000,
+  "paid_amount": 50426,
+  "bank_tx_id": "BLU-504260-202612011830",
+  "paid_at": "2026-12-01T18:30:15+03:30",
+  "api_key": "YOUR_API_SECRET_KEY"
+}
+```
+
+</details>
+
+نمونه کدهای آماده اتصال برای پروژه‌های دیگر در پوشه `exam/api-examples/` قرار دارد.
+
+---
+
+## ⚖️ سلب مسئولیت و لایسنس
+
+> [!CAUTION]
+> پروژه **BluPay** صرفاً با هدف آموزشی و تسهیل مدیریت پرداخت‌های شخصی منتشر شده است. مسئولیت حفظ امنیت سرور، کلیدهای API، اطلاعات دسترسی بانکی و رعایت قوانین و مقررات مربوطه تماماً بر عهده کاربر نهایی است.
+
+منتشر شده تحت لایسنس **[MIT](LICENSE)**.
+
+<div align="center">
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0096c7,45:0b2545,100:050507&height=95&section=footer" width="100%" alt="BluPay Footer" />
+</div>
