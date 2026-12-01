@@ -1,0 +1,34 @@
+# Environment & Secret Configs
+.env
+**/config.php
+blu_session.json
+blu_credentials.json
+
+# Databases & Runtime Files
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+debug.png
+*.log
+cp_processed/
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Commercial Fonts (Prevent Copyright / DMCA Issues)
+*irsans*
+*IRANSans*
+*IRANYekan*
+*YekanBakh*
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
