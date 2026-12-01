@@ -1,0 +1,14 @@
+[Unit]
+Description=CoreinetPay Automated Card-to-Card Payment Gateway
+After=network.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/CoreinetPay/gateway
+ExecStart=/home/ubuntu/CoreinetPay/gateway/venv/bin/python3 /home/ubuntu/CoreinetPay/gateway/app.py
+Restart=always
+RestartSec=5
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target
